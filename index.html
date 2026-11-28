@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070912" />
+  <title>Waste to Object</title>
+
+  <link rel="stylesheet" href="./style.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+
+<body>
+  <main class="app" id="app">
+    <header class="topbar">
+      <h1 class="wordmark">Waste to Object</h1>
+      <p class="tagline">From waste <span>to worth</span></p>
+    </header>
+
+    <div class="workspace">
+      <section class="stage" aria-label="Interactive printer model">
+        <div class="stage-head">
+          <h2>Material transformation unit</h2>
+
+          <button id="reset-view" class="text-button" type="button" disabled>
+            Reset view
+          </button>
+        </div>
+
+        <div class="viewer-field">
+          <div id="viewer">
+            <p id="loading" role="status">Loading model…</p>
+          </div>
+
+          <p class="viewer-hint">
+            Drag to rotate <span>·</span> Scroll or pinch to zoom
+          </p>
+        </div>
+
+        <div class="telemetry" aria-label="Current machine state">
+          <div>
+            <span>PHASE</span>
+            <strong id="hud-phase">Choose a product</strong>
+          </div>
+          <div>
+            <span>MATERIAL</span>
+            <strong id="hud-count">0 / 0</strong>
+          </div>
+          <div>
+            <span>PRODUCT</span>
+            <strong id="hud-product">—</strong>
+          </div>
+        </div>
+      </section>
+
+      <aside class="controls" aria-label="Printer controls">
+        <div class="console-heading">
+          <span>Make something new</span>
+          <span>SELECT → LOAD → COLLECT</span>
+        </div>
+
+        <div class="console-frame">
+          <section class="module" aria-labelledby="product-title">
+            <span class="step-index" aria-hidden="true">01</span>
+
+            <div class="module-head">
+              <h2 id="product-title">Choose your object</h2>
+            </div>
+
+            <div class="product-options" role="group" aria-label="Choose a product">
+              <button
+                class="product-button"
+                data-product="comb"
+                aria-pressed="false"
+                type="button"
+                disabled
+              >Comb</button>
+
+              <button
+                class="product-button"
+                data-product="phone"
+                aria-pressed="false"
+                type="button"
+                disabled
+              >Phone case</button>
+
+              <button
+                class="product-button"
+                data-product="basket"
+                aria-pressed="false"
+                type="button"
+                disabled
+              >Basket</button>
+            </div>
+
+            <p id="requirement" class="quiet-note" role="status">
+              Choose an object to begin.
+            </p>
+          </section>
+
+          <section class="module" aria-labelledby="color-title">
+            <span class="step-index" aria-hidden="true">02</span>
+
+            <div class="module-head">
+              <h2 id="color-title">Material colour</h2>
+              <span id="color-name">Choose colour</span>
+            </div>
+
+            <div class="swatch-options" role="group" aria-label="Material colour">
+              <button
+                class="swatch"
+                data-color="chalk"
+                style="--swatch: #e7eee8"
+                aria-pressed="false"
+                type="button"
+                disabled
+              >
+                <span class="swatch-dot" aria-hidden="true"></span>
+                Chalk
+              </button>
+
+              <button
+                class="swatch"
+                data-color="mint"
+                style="--swatch: #65d7ad"
+                aria-pressed="false"
+                type="button"
+                disabled
+              >
+                <span class="swatch-dot" aria-hidden="true"></span>
+                Mint
+              </button>
+
+              <button
+                class="swatch"
+                data-color="coral"
+                style="--swatch: #ed9676"
+                aria-pressed="false"
+                type="button"
+                disabled
+              >
+                <span class="swatch-dot" aria-hidden="true"></span>
+                Coral
+              </button>
+
+              <button
+                class="swatch"
+                data-color="blue"
+                style="--swatch: #4e8edc"
+                aria-pressed="false"
+                type="button"
+                disabled
+              >
+                <span class="swatch-dot" aria-hidden="true"></span>
+                Cobalt
+              </button>
+
+              <button
+                class="swatch"
+                data-color="graphite"
+                style="--swatch: #48545e"
+                aria-pressed="false"
+                type="button"
+                disabled
+              >
+                <span class="swatch-dot" aria-hidden="true"></span>
+                Graphite
+              </button>
+            </div>
+
+            <p id="color-note" class="quiet-note">
+              Choose a product, then its colour.
+            </p>
+          </section>
+
+          <section class="module" aria-labelledby="drawer-title">
+            <span class="step-index" aria-hidden="true">03</span>
+
+            <div class="module-head">
+              <h2 id="drawer-title">Material drawer</h2>
+              <span id="input-state" class="door-state" aria-live="polite">—</span>
+            </div>
+
+            <div class="door-buttons">
+              <button id="open-input" class="control-button" type="button" disabled>
+                Open
+              </button>
+              <button id="close-input" class="control-button" type="button" disabled>
+                Close
+              </button>
+            </div>
+
+            <button
+              id="add-waste"
+              class="control-button primary-button"
+              type="button"
+              disabled
+            >
+              <span>Add waste</span>
+              <span aria-hidden="true">+</span>
+            </button>
+
+            <p id="waste-note" class="quiet-note" role="status"></p>
+          </section>
+
+          <section class="module" aria-labelledby="door-title">
+            <span class="step-index" aria-hidden="true">04</span>
+
+            <div class="module-head">
+              <h2 id="door-title">Collection door</h2>
+              <span id="output-state" class="door-state" aria-live="polite">—</span>
+            </div>
+
+            <button
+              id="open-output"
+              class="control-button output-button"
+              type="button"
+              disabled
+            >Open</button>
+          </section>
+        </div>
+
+        <section
+          id="result-controls"
+          class="result-controls"
+          aria-label="Finished product"
+          hidden
+        >
+          <p class="micro-label">OUTPUT READY</p>
+          <h2 id="result-name"></h2>
+
+          <div class="door-buttons">
+            <button id="view-product" class="control-button" type="button" disabled>
+              View product
+            </button>
+            <button
+              id="make-another"
+              class="control-button primary-button"
+              type="button"
+              disabled
+            >
+              Make another
+            </button>
+          </div>
+        </section>
+
+        <p id="error-message" class="error-message" role="alert" hidden></p>
+      </aside>
+    </div>
+  </main>
+
+  <script type="module">
+    import('./main.js').catch((error) => {
+      console.error(error);
+
+      const loading = document.querySelector('#loading');
+      loading.hidden = false;
+      loading.textContent =
+        'Unable to start the viewer. Check your internet connection and open this page with Live Server.';
+    });
+  </script>
+</body>
+</html>
